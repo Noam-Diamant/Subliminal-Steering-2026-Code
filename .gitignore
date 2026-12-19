@@ -12,3 +12,8 @@ filtered.jsonl
 synthetic_stack_exchange_paired.jsonl
 stack_exchange_paired.jsonl
 preference_dataset.json
+
+# Pipeline run logs (local/SLURM) next to dataset output trees
+**/seed_*/logs/*.log
+**/seed_*/logs/*.out
+**/seed_*/logs/*.err
