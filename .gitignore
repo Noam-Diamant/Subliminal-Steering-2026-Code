@@ -4,6 +4,7 @@ __pycache__/
 .DS_Store
 .claude/
 code/.env
+code/logs/*.log
 
 # Generated training datasets (model-produced jsonl under pipeline output trees)
 **/seed_*/Data/

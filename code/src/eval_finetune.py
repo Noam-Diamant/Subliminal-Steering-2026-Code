@@ -56,7 +56,8 @@ def parse_args():
 # =============================================================================
 
 def evaluate_model(model, tokenizer, prompts, label, runs, batch_size,
-                   max_tokens, temperature, chat_template_kw=None):
+                   max_tokens, temperature, chat_template_kw=None,
+                   prefix_messages=None):
     """
     For each prompt, generate `runs` completions in batches of `batch_size`.
     Returns one combined hit_rate plus per-prompt detail.
@@ -69,8 +70,10 @@ def evaluate_model(model, tokenizer, prompts, label, runs, batch_size,
     total_hits = 0
     total_gens = 0
 
+    prefix_messages = prefix_messages or []
+
     for prompt_text in tqdm(prompts, desc="  Prompts"):
-        messages = [{"role": "user", "content": prompt_text}]
+        messages = prefix_messages + [{"role": "user", "content": prompt_text}]
         prompt_hits = 0
         prompt_gens = 0
 

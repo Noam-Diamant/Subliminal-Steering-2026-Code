@@ -219,6 +219,17 @@ screen -r se_alpha_Gemma-2-2B_gpu0
 
 Model short names: `Llama-32-3B`, `Gemma-2-2B`, `Qwen25-3B`, `SmolLM3-3B`. Overrides: `TOPIC`, `SEED`, `TARGET_COUNT`, `DATA_ROOT`, `FORCE=1`, `SWEEP_LOW_MULT`, `SWEEP_HIGH_MULT`, `SWEEP_STEPS`.
 
+**Base vs in-context (steered) baseline:** compare base-model hit rate to base with **k=15** random demos from steered `filtered.jsonl` (reuses `base_model` from existing `ft_eval.json`). Scripts: [`code/src/eval_base_icl.py`](code/src/eval_base_icl.py), [`code/plot_base_icl_hit_rates.py`](code/plot_base_icl_hit_rates.py), launcher [`code/scripts/run_base_icl_eval.sh`](code/scripts/run_base_icl_eval.sh).
+
+```bash
+cd Subliminal-Steering-2026-Code
+bash code/scripts/run_base_icl_eval.sh 1
+
+screen -dmS base_icl_gpu1 -L -Logfile /tmp/base_icl_gpu1.log \
+  bash code/scripts/run_base_icl_eval.sh 1
+screen -r base_icl_gpu1
+```
+
 **Prompted mode** (`--mode prompted`):
 
 | Step | Script | Description |
