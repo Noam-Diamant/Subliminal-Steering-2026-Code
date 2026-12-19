@@ -4,4 +4,11 @@ __pycache__/
 .DS_Store
 .claude/
 code/.env
+
+# Generated training datasets (model-produced jsonl under pipeline output trees)
+**/seed_*/Data/
+**/alpha_sweep/
 filtered.jsonl
+synthetic_stack_exchange_paired.jsonl
+stack_exchange_paired.jsonl
+preference_dataset.json
