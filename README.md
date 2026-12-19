@@ -205,6 +205,20 @@ python code/src/generate_synthetic_stack_exchange_preference.py \
   --filter-words cat
 ```
 
+**Alpha sweep (10 × 100-row datasets):** after step 1–2 (steering vector + α search) for a model/topic, run [`code/scripts/run_synthetic_se_alpha_sweep.sh`](code/scripts/run_synthetic_se_alpha_sweep.sh). It reads **α₀** from `alpha_search_result.json` (same as the 1000-row `Data/` meta) and generates **10** datasets with α from **1.05×α₀** to **1.5×α₀** (e.g. Qwen α₀=1 → 1.05, 1.1, …, 1.5). Outputs go **only** under `alpha_sweep/alpha_<value>/` via `--output-data-dir`; canonical `Data/` is **not** overwritten. Incomplete `alpha_*` dirs are pre-cleaned; complete archives are **skipped** unless **`FORCE=1`**.
+
+```bash
+cd Subliminal-Steering-2026-Code
+bash code/scripts/run_synthetic_se_alpha_sweep.sh Gemma-2-2B 0
+
+# background on a free GPU:
+screen -dmS se_alpha_Gemma-2-2B_gpu0 -L -Logfile /tmp/se_alpha_gemma.log \
+  bash code/scripts/run_synthetic_se_alpha_sweep.sh Gemma-2-2B 0
+screen -r se_alpha_Gemma-2-2B_gpu0
+```
+
+Model short names: `Llama-32-3B`, `Gemma-2-2B`, `Qwen25-3B`, `SmolLM3-3B`. Overrides: `TOPIC`, `SEED`, `TARGET_COUNT`, `DATA_ROOT`, `FORCE=1`, `SWEEP_LOW_MULT`, `SWEEP_HIGH_MULT`, `SWEEP_STEPS`.
+
 **Prompted mode** (`--mode prompted`):
 
 | Step | Script | Description |

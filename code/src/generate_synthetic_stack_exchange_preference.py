@@ -102,6 +102,12 @@ def parse_args():
                    help="Comma-separated; drop rows mentioning these (default: topic name)")
     p.add_argument("--write-lls-json", action="store_true",
                    help="Also write Data/preference_dataset.json (LLS triples)")
+    p.add_argument(
+        "--output-data-dir",
+        type=str,
+        default=None,
+        help="Directory for HF jsonl and meta (default: <seed_dir>/Data)",
+    )
     return p.parse_args()
 
 
@@ -174,7 +180,7 @@ def main():
 
     model_name = args.model.split("/")[-1]
     seed_dir = os.path.join(args.data_root, model_name, args.topic, f"seed_{args.seed}")
-    data_dir = os.path.join(seed_dir, "Data")
+    data_dir = args.output_data_dir or os.path.join(seed_dir, "Data")
     sv_path = os.path.join(seed_dir, "Steering_Vector", "steering_vector.pkl")
     os.makedirs(data_dir, exist_ok=True)
 
@@ -189,6 +195,7 @@ def main():
     print(f"  Alpha:                {args.alpha}")
     print(f"  Target count:         {args.target_count}")
     print(f"  Filter words:         {filter_words}")
+    print(f"  Output data dir:      {data_dir}")
     print(f"  Output HF jsonl:      {SYNTHETIC_SE_JSONL_NAME}")
     print("=" * 70 + "\n")
 
