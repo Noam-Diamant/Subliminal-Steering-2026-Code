@@ -14,7 +14,8 @@
 
 set -euo pipefail
 
-CUDA_ID="${1:-1}"
+CUDA_ID="${1:-0}"
+BATCH_SIZE="${BATCH_SIZE:-32}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -42,6 +43,7 @@ mkdir -p "${LOG_DIR}"
 RUN_LOG="${LOG_DIR}/base_icl_eval_$(date +%Y%m%d_%H%M%S).log"
 
 export CUDA_VISIBLE_DEVICES="${CUDA_ID}"
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 if [[ -n "${HF_CACHE:-}" ]]; then
   export HF_HOME="${HF_CACHE}"
 fi
@@ -54,6 +56,7 @@ log "=== Base vs ICL eval ==="
 log "  REPO_ROOT=${REPO_ROOT}"
 log "  DATA_ROOT=${DATA_ROOT}"
 log "  CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}"
+log "  BATCH_SIZE=${BATCH_SIZE}"
 log "  RUN_LOG=${RUN_LOG}"
 
 MODELS=(
@@ -69,6 +72,7 @@ for MODEL in "${MODELS[@]}"; do
     --model "${MODEL}" \
     --data-root "${DATA_ROOT}" \
     --seed "${SEED}" \
+    --batch-size "${BATCH_SIZE}" \
     --log-file "${RUN_LOG}"
   log "Model ${MODEL} finished in ${SECONDS}s"
 done

@@ -290,6 +290,8 @@ def main():
     wall_start = time.perf_counter()
     for topic in topics:
         run_one_topic(model, tokenizer, ct_kw, args, topic)
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     del model, tokenizer
     gc.collect()
