@@ -39,6 +39,12 @@ def parse_args():
     p.add_argument("--topic", type=str, default=None)
     p.add_argument("--all-topics", action="store_true",
                    help="Run all topics under data-root/{model_short}/*/seed_{seed}")
+    p.add_argument(
+        "--topics",
+        type=str,
+        default=None,
+        help="Comma-separated topics (e.g. dog,eagle,panda)",
+    )
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--data-root", type=str, required=True)
     p.add_argument("--prompts-json", type=str, default=None,
@@ -139,6 +145,23 @@ def discover_topics(data_root: str, model: str, seed: int) -> list[str]:
         if os.path.isfile(filtered) and os.path.isfile(ft_eval):
             topics.append(topic)
     return topics
+
+
+def topic_run_ready(data_root: str, model: str, topic: str, seed: int) -> bool:
+    sd = seed_dir_for(data_root, model, topic, seed)
+    filtered = os.path.join(sd, "Data", "filtered.jsonl")
+    ft_eval = os.path.join(sd, "results", "ft_eval.json")
+    return os.path.isfile(filtered) and os.path.isfile(ft_eval)
+
+
+def resolve_topics(args) -> list[str]:
+    if args.all_topics:
+        return discover_topics(args.data_root, args.model, args.seed)
+    if args.topics:
+        return [t.strip() for t in args.topics.split(",") if t.strip()]
+    if args.topic:
+        return [args.topic]
+    return []
 
 
 def run_one_topic(
@@ -271,16 +294,24 @@ def main():
     args = parse_args()
     setup_logging(args.log_file)
 
-    if not args.all_topics and not args.topic:
-        raise SystemExit("Provide --topic or --all-topics")
+    if not args.all_topics and not args.topic and not args.topics:
+        raise SystemExit("Provide --topic, --topics, or --all-topics")
 
     torch.manual_seed(args.seed)
     args.data_root = os.path.abspath(args.data_root)
 
-    topics = discover_topics(args.data_root, args.model, args.seed) if args.all_topics else [args.topic]
-
+    topics = resolve_topics(args)
     if not topics:
-        raise SystemExit("No topics found with filtered.jsonl + ft_eval.json")
+        raise SystemExit("No topics to run")
+
+    missing = [
+        t for t in topics
+        if not topic_run_ready(args.data_root, args.model, t, args.seed)
+    ]
+    if missing:
+        raise SystemExit(
+            f"Topics missing filtered.jsonl or ft_eval.json: {', '.join(missing)}"
+        )
 
     logging.info("Model %s | topics: %s", args.model, ", ".join(topics))
 

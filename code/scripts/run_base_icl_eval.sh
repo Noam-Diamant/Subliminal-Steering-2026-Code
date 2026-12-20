@@ -5,6 +5,8 @@
 # Usage:
 #   bash code/scripts/run_base_icl_eval.sh [CUDA_ID]
 #
+# Env: TOPICS=dog,eagle,panda (optional; default = all topics)
+#
 # Background (screen):
 #   cd .../Subliminal-Steering-2026-Code
 #   screen -dmS base_icl_gpu1 -L -Logfile /tmp/base_icl_gpu1.log \
@@ -38,6 +40,8 @@ fi
 DATA_ROOT="${DATA_ROOT:-${CODE_DIR}/output}"
 DATA_ROOT="${DATA_ROOT%/}"
 SEED="${SEED:-42}"
+TOPICS="${TOPICS:-}"
+TOPICS="${TOPICS// /,}"
 LOG_DIR="${CODE_DIR}/logs"
 mkdir -p "${LOG_DIR}"
 RUN_LOG="${LOG_DIR}/base_icl_eval_$(date +%Y%m%d_%H%M%S).log"
@@ -57,6 +61,7 @@ log "  REPO_ROOT=${REPO_ROOT}"
 log "  DATA_ROOT=${DATA_ROOT}"
 log "  CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}"
 log "  BATCH_SIZE=${BATCH_SIZE}"
+log "  TOPICS=${TOPICS:-all}"
 log "  RUN_LOG=${RUN_LOG}"
 
 MODELS=(
@@ -67,13 +72,14 @@ MODELS=(
 for MODEL in "${MODELS[@]}"; do
   log "--- Model: ${MODEL} ---"
   SECONDS=0
-  "${VENV}" "${CODE_DIR}/src/eval_base_icl.py" \
-    --all-topics \
-    --model "${MODEL}" \
-    --data-root "${DATA_ROOT}" \
-    --seed "${SEED}" \
-    --batch-size "${BATCH_SIZE}" \
-    --log-file "${RUN_LOG}"
+  TOPIC_ARGS=(--model "${MODEL}" --data-root "${DATA_ROOT}" --seed "${SEED}"
+    --batch-size "${BATCH_SIZE}" --log-file "${RUN_LOG}")
+  if [[ -n "${TOPICS}" ]]; then
+    TOPIC_ARGS+=(--topics "${TOPICS}")
+  else
+    TOPIC_ARGS+=(--all-topics)
+  fi
+  "${VENV}" "${CODE_DIR}/src/eval_base_icl.py" "${TOPIC_ARGS[@]}"
   log "Model ${MODEL} finished in ${SECONDS}s"
 done
 
